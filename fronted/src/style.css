@@ -1,0 +1,436 @@
+@import 'leaflet/dist/leaflet.css';
+
+:root {
+  --bg: #0a0b0d;
+  --panel: #101216;
+  --panel-2: #15181d;
+  --line: #1e2228;
+  --line-soft: #191c21;
+  --text: #e7e9ec;
+  --text-2: #aeb5bf;
+  --muted: #7d8590;
+  --accent: #d9b26a;
+  --accent-soft: rgba(217, 178, 106, 0.1);
+  --accent-line: rgba(217, 178, 106, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #0d0f12;
+}
+
+.map-root {
+  position: absolute;
+  inset: 0;
+  background: #0d0f12;
+}
+
+.map-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 400;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+/* ---------------- 右侧栏 ---------------- */
+.side {
+  width: 268px;
+  flex: 0 0 268px;
+  background: linear-gradient(180deg, #12141a 0%, var(--panel) 140px);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.side-head {
+  padding: 20px 20px 12px;
+}
+
+.side-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  color: var(--text);
+}
+
+.side-sub {
+  margin-top: 9px;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabs {
+  display: flex;
+  padding: 0 12px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+.tab:hover {
+  color: var(--text-2);
+}
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-body {
+  padding: 12px 12px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tab-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.tab-body::-webkit-scrollbar-thumb {
+  background: #24282f;
+  border-radius: 3px;
+}
+
+/* 统一的选项行：整行高亮 + 描边 */
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 44px;
+  padding: 0 13px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: var(--text-2);
+  cursor: pointer;
+  border: 1px solid transparent;
+  user-select: none;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.opt:hover {
+  background: #171a20;
+}
+
+.opt.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.opt .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+  background: var(--c, #6b737d);
+  transition: box-shadow 0.16s;
+}
+
+.opt.on .dot {
+  box-shadow: 0 0 0 4px rgba(217, 178, 106, 0.12);
+}
+
+.opt .dot.hollow {
+  background: transparent;
+  border: 1px solid var(--c, #6b737d);
+}
+
+.opt .unit {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  color: #5f6771;
+}
+
+.opt.on .unit {
+  color: rgba(217, 178, 106, 0.7);
+}
+
+.divider {
+  height: 1px;
+  margin: 12px 6px;
+  background: var(--line-soft);
+}
+
+/* ---------------- 底部时间轴 ---------------- */
+.timebar {
+  flex: 0 0 auto;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 11px 24px;
+  display: grid;
+  grid-template-columns: 232px 1fr 232px;
+  align-items: center;
+  gap: 16px;
+}
+
+.tb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tb-center {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.timebar input[type='date'] {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  width: 138px;
+}
+
+.timebar input[type='date']:focus {
+  border-color: rgba(217, 178, 106, 0.5);
+}
+
+.timebar input[type='range'] {
+  flex: 1;
+  min-width: 120px;
+  height: 2px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #262a31;
+  border-radius: 2px;
+  outline: none;
+}
+
+.timebar input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(217, 178, 106, 0.13);
+}
+
+.timebar input[type='range']:disabled {
+  background: #1b1e23;
+}
+
+.timebar input[type='range']:disabled::-webkit-slider-thumb {
+  background: #3a3f47;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.timebar .clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  color: var(--text);
+  min-width: 52px;
+  text-align: right;
+}
+
+.btn {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: var(--text-2);
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: rgba(217, 178, 106, 0.45);
+  color: var(--accent);
+}
+
+.btn.primary {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+/* ---------------- 测站卡片 ---------------- */
+.st-card {
+  width: 34px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+  color: var(--c, #e7e9ec);
+  background: rgba(10, 12, 15, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 2px solid var(--c, #4a5058);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(2px);
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.st-card:hover {
+  transform: scale(1.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.st-card.missing {
+  color: #5d646d;
+  border-left-color: #33383f;
+}
+
+/* ---------------- 弹窗 ---------------- */
+.leaflet-popup-content-wrapper {
+  background: #14171c !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6) !important;
+}
+
+.leaflet-popup-tip {
+  background: #14171c !important;
+  border: 1px solid var(--line) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #6b737d !important;
+}
+
+.leaflet-popup-content {
+  margin: 13px 15px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.pop-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.pop-sub {
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.5px;
+  margin-bottom: 9px;
+}
+
+.pop-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.pop-table td {
+  padding: 2px 0;
+}
+
+.pop-table td:first-child {
+  color: var(--muted);
+  padding-right: 18px;
+}
+
+.pop-table td:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+}
+
+
+
+/* ---------------- 状态提示 ---------------- */
+.loading-mask,
+.error-mask {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.loading-mask {
+  background: rgba(16, 19, 23, 0.9);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+}
+
+.error-mask {
+  background: rgba(40, 14, 14, 0.92);
+  color: #f0928b;
+  border: 1px solid rgba(240, 146, 139, 0.25);
+}
+
+/* ---------------- Leaflet 深色化 ---------------- */
+.leaflet-container {
+  background: #0d0f12;
+  font-family: inherit;
+}
