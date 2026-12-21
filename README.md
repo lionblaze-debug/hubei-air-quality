@@ -1,5 +1,9 @@
 # 湖北省空气质量智能可视化平台
 
+<p align="center">
+  <img src="docs/social-preview.png" alt="湖北省空气质量智能可视化平台" width="960" />
+</p>
+
 基于 **Vue 3 + Leaflet + ECharts + FastAPI + PostgreSQL + DeepSeek** 的 WebGIS 可视化与智能分析平台。整合湖北省 13 个市州百余国测站两年逐小时空气质量数据、格点风场与污染源点位，提供多图层地图回看、时空统计图表和基于工具调用的智能问答。
 
 ## 功能特性
