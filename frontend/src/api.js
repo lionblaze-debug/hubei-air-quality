@@ -36,11 +36,11 @@ async function request(path, params = {}) {
 export const getRegion = (layer) => request('/region', { layer })
 
 // hour 传 undefined 时后端返回当日均值；这里始终传具体小时
-export const getPollution = (date, hour) => request('/pollusion', { date, hour })
+export const getPollution = (date, hour) => request('/pollution', { date, hour })
 export const getWind = (date, hour) => request('/wind', { date, hour })
 
 export const getSources = () => request('/source')
-export const getCurrentPollution = () => request('/current/pollusion')
+export const getCurrentPollution = () => request('/current/pollution')
 export const getCurrentWind = () => request('/current/wind')
 
 // 并发受限的批量请求，避免一次打 24 个把后端压满

@@ -50,7 +50,7 @@ def get_region(layer=None):
         return cur.fetchall()
 
 
-def get_pollusion(date, hour=None):
+def get_pollution(date, hour=None):
     """空气质量。hour 为空返回当日各站均值，否则返回该整点快照"""
     with connection() as cur:
         if hour is None:
@@ -120,7 +120,7 @@ def get_wind(date, hour=None):
     return rows
 
 
-def get_pollusion_range(city, start_date, end_date):
+def get_pollution_range(city, start_date, end_date):
     """某城市某时间段的逐日均值（跨该市全部站点），用于趋势分析"""
     with connection() as cur:
         cur.execute(

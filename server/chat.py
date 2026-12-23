@@ -13,7 +13,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 import server.standardization as std
 import server.database as db
-from server.router import current_pollusion,current_wind
+from server.router import current_pollution,current_wind
 
 router = APIRouter()
 
@@ -136,7 +136,7 @@ def _tool_list_regions(layer="city"):
     return {"count": len(rows), "regions": [{"adcode": r["adcode"], "name": r["name"]} for r in rows]}
 
 def _tool_query_pollution(date, hour=None, city=None):
-    rows = _filter_city(db.get_pollusion(date, hour), city)
+    rows = _filter_city(db.get_pollution(date, hour), city)
     return {
         "date": date, "hour": hour, "count": len(rows),
         "unit": {"pm25": "µg/m³", "pm10": "µg/m³", "so2": "µg/m³",
@@ -166,10 +166,10 @@ def _city_stats(rows):
     return out
 
 def _tool_city_stats(date):
-    return {"date": date, "cities": _city_stats(db.get_pollusion(date))}
+    return {"date": date, "cities": _city_stats(db.get_pollution(date))}
 
 def _tool_pollution_trend(city, start_date, end_date):
-    rows = db.get_pollusion_range(city, start_date, end_date)
+    rows = db.get_pollution_range(city, start_date, end_date)
     return {"city": city, "start": start_date, "end": end_date,
             "n_days": len(rows), "daily": rows}
 
@@ -202,7 +202,7 @@ def _tool_query_sources(city=None, type=None):
                          "lon": r["lon"], "lat": r["lat"]} for r in rows]}
 
 def _tool_current_pollution():
-    resp = current_pollusion()
+    resp = current_pollution()
     rows = [r.model_dump() for r in resp["data"]]
     worst = sorted([r for r in rows if r["pm25"] is not None],
                    key=lambda r: -r["pm25"])[:5]

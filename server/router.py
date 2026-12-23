@@ -19,14 +19,14 @@ def region(rec: std.region_receive = Depends(std.region_receive)):
         return std.region_response(info=std.inf(code=400, msg=str(e)))
 
 
-@router.get('/pollusion', response_model=std.pollusion_response)
-def pollusion(rec: std.pollusion_receive = Depends(std.pollusion_receive)):
+@router.get('/pollution', response_model=std.pollution_response)
+def pollution(rec: std.pollution_receive = Depends(std.pollution_receive)):
     """指定日期的污染数据。?date=2025-01-15&hour=14"""
     try:
-        return std.pollusion_response(info=std.inf(code=200, msg="ok"),
-                                      data=db.get_pollusion(rec.date, rec.hour))
+        return std.pollution_response(info=std.inf(code=200, msg="ok"),
+                                      data=db.get_pollution(rec.date, rec.hour))
     except Exception as e:
-        return std.pollusion_response(info=std.inf(code=400, msg=str(e)))
+        return std.pollution_response(info=std.inf(code=400, msg=str(e)))
 
 
 @router.get('/wind', response_model=std.wind_response)
@@ -73,9 +73,9 @@ HUBEI_CITIES = [
     "荆门市", "孝感市", "荆州市", "黄冈市", "咸宁市", "随州市",
     "恩施土家族苗族自治州"
 ]
-@router.get('/current/pollusion',response_model=std.pollusion_response)
-def current_pollusion():
-    r:list[std.pollusion_item]=[]
+@router.get('/current/pollution',response_model=std.pollution_response)
+def current_pollution():
+    r:list[std.pollution_item]=[]
     try:
         for city in HUBEI_CITIES:
             l = send(url = "https://air.cnemc.cn:18007/CityData/GetAQIDataPublishLive",
@@ -83,7 +83,7 @@ def current_pollusion():
                     param={"cityName":city})
             for d in l:
                 r.append(
-                    std.pollusion_item(
+                    std.pollution_item(
                         station_code=d["StationCode"],
                         station_name=d["PositionName"],
                         city=d["Area"],

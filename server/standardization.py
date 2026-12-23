@@ -30,7 +30,7 @@ class region_item(BaseModel):
     geometry: dict                  # GeoJSON MultiPolygon
 
 
-class pollusion_item(BaseModel):
+class pollution_item(BaseModel):
     station_code: str
     station_name: str
     city: str
@@ -71,9 +71,9 @@ class region_response(BaseModel):
     data: list[region_item] = []
 
 
-class pollusion_response(BaseModel):
+class pollution_response(BaseModel):
     info: inf
-    data: list[pollusion_item] = []
+    data: list[pollution_item] = []
 
 
 class wind_response(BaseModel):
@@ -92,7 +92,7 @@ class region_receive(BaseModel):
     layer: str | None = None        # province / city / county，不传返回全部
 
 
-class pollusion_receive(BaseModel):
+class pollution_receive(BaseModel):
     date: str                       # 日期，如 2025-01-15
     hour: int | None = Field(default=None, ge=0, le=23)   # 不传返回当日各站均值
 
